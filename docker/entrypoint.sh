@@ -18,6 +18,18 @@ if [ "${TARGET}" = "production" ] && [ -z "${APP_KEY:-}" ]; then
     exit 1
 fi
 
+# Role of this container in production:
+#   web  (default) nginx + php-fpm only; idle when nobody uses it, so it can sleep
+#   cron run the scheduler once, drain the queues, exit (run it on a schedule)
+#   all  the original all-in-one layout (Horizon, Reverb, scheduler)
+ROLE="${TRYPOST_ROLE:-web}"
+
+# Stale package manifests can list dev-only providers (Pail) that the
+# production vendor/ does not ship; Laravel rebuilds them on first boot.
+if [ "${TARGET}" = "production" ]; then
+    rm -f bootstrap/cache/packages.php bootstrap/cache/services.php
+fi
+
 # 1) Bootstrap .env from the Docker template on first dev boot. The bind-mount
 #    in dev hides /var/www/html/.env.docker.example, so prefer docker/ first.
 if [ "${TRYPOST_DOCKER_BOOTSTRAP:-0}" = "1" ] && [ ! -f .env ]; then
@@ -73,6 +85,19 @@ until pg_isready -h "${DB_HOST_VALUE}" -p "${DB_PORT_VALUE}" -U "${DB_USER_VALUE
     fi
     sleep 1
 done
+
+# Cron role: no web setup, just the due scheduled tasks and the queued jobs.
+if [ "${TARGET}" = "production" ] && [ "${ROLE}" = "cron" ]; then
+    php artisan config:cache >/dev/null
+    echo "[cron] schedule:run"
+    php artisan schedule:run
+    QUEUES="${WORKER_QUEUES:-default}"
+    echo "[cron] draining queues"
+    php artisan queue:work redis --queue="${QUEUES}" --stop-when-empty \
+        --max-time="${CRON_MAX_SECONDS:-270}" --tries=3 --timeout=900 --memory=256
+    echo "[cron] done"
+    exit 0
+fi
 
 # 7) Run migrations (graceful: succeeds even when nothing to migrate).
 echo "[entrypoint] running migrations"
@@ -137,5 +162,10 @@ else
     chown -R "${APP_UID}:${APP_GID}" storage bootstrap/cache 2>/dev/null || true
 fi
 
-echo "[entrypoint] ready — handing off to supervisord"
-exec /usr/bin/supervisord -c /etc/supervisor/conf.d/supervisord.conf
+SUPERVISOR_CONF=/etc/supervisor/conf.d/supervisord.conf
+if [ "${TARGET}" = "production" ] && [ "${ROLE}" = "all" ]; then
+    SUPERVISOR_CONF=/etc/supervisor/supervisord.full.conf
+fi
+
+echo "[entrypoint] ready (role: ${ROLE}) — handing off to supervisord"
+exec /usr/bin/supervisord -c "${SUPERVISOR_CONF}"

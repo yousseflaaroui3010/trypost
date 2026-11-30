@@ -189,6 +189,8 @@ FROM system-base AS production
 COPY docker/nginx.conf /etc/nginx/http.d/default.conf
 COPY docker/php.prod.ini /usr/local/etc/php/conf.d/99-trypost.ini
 COPY docker/supervisord.prod.conf /etc/supervisor/conf.d/supervisord.conf
+COPY docker/supervisord.full.conf /etc/supervisor/supervisord.full.conf
+COPY docker/php-fpm-lean.conf /usr/local/etc/php-fpm.d/zz-lean.conf
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN chmod +x /usr/local/bin/entrypoint.sh
 

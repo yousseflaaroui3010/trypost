@@ -7,6 +7,12 @@ cd /var/www/html
 
 TARGET="${TRYPOST_TARGET:-dev}"
 
+# Production role:
+#   all   everything in one container: nginx, php-fpm, Horizon, Reverb, scheduler
+#   web   nginx + php-fpm only, so the container goes idle between requests
+#   cron  one scheduler tick and one queue drain, then exit (run it from a cron)
+ROLE="${TRYPOST_ROLE:-all}"
+
 # One-off commands from `docker compose run app ...` must bypass the long-lived
 # application bootstrap and execute exactly as requested.
 if [ "$#" -gt 0 ]; then
@@ -74,12 +80,35 @@ until pg_isready -h "${DB_HOST_VALUE}" -p "${DB_PORT_VALUE}" -U "${DB_USER_VALUE
     sleep 1
 done
 
+# Cron role: the web role owns migrations and caches; this run only does the
+# scheduler tick and the queued jobs, then exits so the cron container stops.
+if [ "${TARGET}" = "production" ] && [ "${ROLE}" = "cron" ]; then
+    php artisan config:cache >/dev/null
+    echo "[cron] scheduler tick"
+    php artisan cron:tick --interval="${CRON_INTERVAL_MINUTES:-5}"
+    QUEUES="$(php artisan cron:queues)"
+    echo "[cron] working queues: ${QUEUES}"
+    php artisan queue:work redis --queue="${QUEUES}" --stop-when-empty \
+        --max-time="${CRON_MAX_SECONDS:-270}" --tries=1 --timeout=930 --memory=256
+    echo "[cron] done"
+    exit 0
+fi
+
 # 7) Run migrations (graceful: succeeds even when nothing to migrate).
 echo "[entrypoint] running migrations"
 php artisan migrate --force
 
 echo "[entrypoint] syncing the What's New entries"
 php artisan changelog:sync
+
+# Moving uploads off a local volume: while TRYPOST_COPY_STORAGE_TO names a disk
+# (s3), each boot copies the files of the public disk there under the same
+# paths, skipping those already copied. Unset it once the copy reports 0 left.
+if [ -n "${TRYPOST_COPY_STORAGE_TO:-}" ]; then
+    echo "[entrypoint] copying the public disk to ${TRYPOST_COPY_STORAGE_TO}"
+    php artisan storage:copy-to-disk public "${TRYPOST_COPY_STORAGE_TO}" \
+        || echo "[entrypoint] storage copy incomplete — it resumes on the next boot"
+fi
 
 # 8) storage:link if missing.
 if [ ! -L public/storage ]; then
@@ -108,9 +137,12 @@ fi
 echo "[entrypoint] ensuring Passport personal access client"
 php artisan db:seed --class='Database\Seeders\PassportSeeder' --force
 
-# 11) Wayfinder TS regen — Vite needs the files before it boots.
-echo "[entrypoint] regenerating wayfinder helpers"
-php artisan wayfinder:generate --with-form || true
+# 11) Wayfinder TS regen — Vite needs the files before it boots. The production
+# image ships the built bundle, so only dev needs it.
+if [ "${TARGET}" = "dev" ]; then
+    echo "[entrypoint] regenerating wayfinder helpers"
+    php artisan wayfinder:generate --with-form || true
+fi
 
 # 12) Cache strategy: prod = pre-cache; dev = clear.
 if [ "${TARGET}" = "production" ]; then
@@ -137,5 +169,10 @@ else
     chown -R "${APP_UID}:${APP_GID}" storage bootstrap/cache 2>/dev/null || true
 fi
 
-echo "[entrypoint] ready — handing off to supervisord"
-exec /usr/bin/supervisord -c /etc/supervisor/conf.d/supervisord.conf
+SUPERVISOR_CONF=/etc/supervisor/conf.d/supervisord.conf
+if [ "${TARGET}" = "production" ] && [ "${ROLE}" = "all" ]; then
+    SUPERVISOR_CONF=/etc/supervisor/supervisord.all.conf
+fi
+
+echo "[entrypoint] ready (role: ${ROLE}) — handing off to supervisord"
+exec /usr/bin/supervisord -c "${SUPERVISOR_CONF}"

@@ -6,6 +6,7 @@ import { toast } from 'vue-sonner';
 
 import { useWorkspaceEcho } from '@/composables/app/echo/useWorkspaceEcho';
 import type { MediaUploader } from '@/composables/app/useMediaUpload';
+import { realtimeEnabled } from '@/echo';
 import { extractErrorMessage } from '@/lib/app/httpError';
 import { filled } from '@/lib/helpers';
 import { show, store } from '@/routes/app/media/imports';
@@ -116,6 +117,21 @@ export const startMediaImport = async (
     }
 };
 
+const STATUS_POLL_INTERVAL_MS = 5000;
+
+const nextStatusCheck = (settled: Promise<void>): Promise<void> => {
+    if (realtimeEnabled) {
+        return settled;
+    }
+
+    return Promise.race([
+        settled,
+        new Promise<void>((resolve) =>
+            setTimeout(resolve, STATUS_POLL_INTERVAL_MS),
+        ),
+    ]);
+};
+
 /**
  * Waits for started imports until each file is a temporary upload or the
  * import failed. The job tells the workspace channel when an import
@@ -123,6 +139,8 @@ export const startMediaImport = async (
  * also read once right after the tile appears, in case the job finished
  * before the composer heard of the import, and again whenever the socket
  * connects anew, since an event sent while it was down never arrives.
+ * Without a realtime connection (no Reverb key in the build) no event ever
+ * comes, so the status is read every few seconds instead.
  * Failures toast; successes are shown by the tile they fill.
  */
 export const useMediaImport = () => {
@@ -219,7 +237,7 @@ export const useMediaImport = () => {
                 return fail(failureReason(status));
             }
 
-            await settled;
+            await nextStatusCheck(settled);
         }
 
         return null;

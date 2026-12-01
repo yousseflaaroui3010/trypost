@@ -202,6 +202,11 @@ return [
             'email' => '이메일',
             'email_placeholder' => 'collaborator@email.com',
             'submit' => '초대 보내기',
+            'copy_link' => '초대 링크 복사',
+            'link_copied' => '초대 링크를 복사했습니다',
+            'link_title' => '초대 링크가 준비되었습니다',
+            'link_description' => '이 링크를 :email 에게 보내세요. 링크로 가입하면 워크스페이스에 참여합니다.',
+            'done' => '완료',
         ],
 
         'pending' => [

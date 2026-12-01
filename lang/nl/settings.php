@@ -202,6 +202,11 @@ return [
             'email' => 'E-mail',
             'email_placeholder' => 'medewerker@email.com',
             'submit' => 'Uitnodiging versturen',
+            'copy_link' => 'Uitnodigingslink kopiëren',
+            'link_copied' => 'Uitnodigingslink gekopieerd',
+            'link_title' => 'Uitnodigingslink klaar',
+            'link_description' => 'Stuur deze link naar :email. Via de link meld je je aan en kom je in de workspace.',
+            'done' => 'Klaar',
         ],
 
         'pending' => [

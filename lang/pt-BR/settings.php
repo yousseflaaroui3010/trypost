@@ -202,6 +202,11 @@ return [
             'email' => 'E-mail',
             'email_placeholder' => 'colaborador@email.com',
             'submit' => 'Enviar Convite',
+            'copy_link' => 'Copiar link',
+            'link_copied' => 'Link do convite copiado',
+            'link_title' => 'Link do convite pronto',
+            'link_description' => 'Envie este link para :email. Pelo link é possível se cadastrar e entrar no workspace.',
+            'done' => 'Concluir',
         ],
 
         'pending' => [

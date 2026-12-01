@@ -202,6 +202,11 @@ return [
             'email' => 'Email',
             'email_placeholder' => 'collaborator@email.com',
             'submit' => 'Αποστολή πρόσκλησης',
+            'copy_link' => 'Αντιγραφή συνδέσμου',
+            'link_copied' => 'Ο σύνδεσμος αντιγράφηκε',
+            'link_title' => 'Ο σύνδεσμος πρόσκλησης είναι έτοιμος',
+            'link_description' => 'Στείλτε αυτόν τον σύνδεσμο στο :email. Μέσω αυτού γίνεται η εγγραφή στον χώρο εργασίας.',
+            'done' => 'Τέλος',
         ],
 
         'pending' => [

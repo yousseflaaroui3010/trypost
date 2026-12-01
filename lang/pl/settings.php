@@ -202,6 +202,11 @@ return [
             'email' => 'E-mail',
             'email_placeholder' => 'wspolpracownik@email.com',
             'submit' => 'Wyślij zaproszenie',
+            'copy_link' => 'Kopiuj link',
+            'link_copied' => 'Skopiowano link zaproszenia',
+            'link_title' => 'Link zaproszenia gotowy',
+            'link_description' => 'Wyślij ten link na adres :email. Przez ten link można się zarejestrować i dołączyć do obszaru roboczego.',
+            'done' => 'Gotowe',
         ],
 
         'pending' => [

@@ -62,6 +62,36 @@ test('members page shows members and invites', function () {
     );
 });
 
+test('members page gives each pending invite its link', function () {
+    $invite = Invite::factory()->create([
+        'account_id' => $this->account->id,
+        'invited_by' => $this->user->id,
+        'workspaces' => [$this->workspace->id],
+    ]);
+
+    $this->actingAs($this->user)
+        ->get(route('app.members'))
+        ->assertInertia(fn ($page) => $page
+            ->where('invites.0.id', $invite->id)
+            ->where('invites.0.accept_url', route('app.invites.show', $invite))
+        );
+});
+
+test('a member who is not an admin never gets the invite links', function () {
+    Invite::factory()->create([
+        'account_id' => $this->account->id,
+        'invited_by' => $this->user->id,
+        'workspaces' => [$this->workspace->id],
+    ]);
+    $member = User::factory()->create(['account_id' => $this->account->id]);
+    $this->workspace->members()->attach($member->id, membershipPivot('member'));
+    $member->update(['current_workspace_id' => $this->workspace->id]);
+
+    $this->actingAs($member)
+        ->get(route('app.members'))
+        ->assertForbidden();
+});
+
 // Store invite tests
 test('store invite requires authentication', function () {
     $response = $this->post(route('app.invites.store'), [
@@ -86,6 +116,16 @@ test('store invite creates invite and sends email', function () {
     ]);
 
     Mail::assertQueued(WorkspaceInviteMail::class);
+});
+
+test('store invite hands back the invite link to copy', function () {
+    $this->actingAs($this->user)->post(route('app.invites.store'), [
+        'email' => 'jon@example.com',
+        ...membershipPivot('admin'),
+    ])
+        ->assertRedirect()
+        ->assertInertiaFlash('invite.email', 'jon@example.com')
+        ->assertInertiaFlash('invite.accept_url', route('app.invites.show', Invite::sole()));
 });
 
 test('store invite blocks an email that already belongs to a registered user', function () {

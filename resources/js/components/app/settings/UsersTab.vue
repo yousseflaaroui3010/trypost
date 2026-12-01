@@ -3,9 +3,11 @@ import { usePage } from '@inertiajs/vue3';
 import {
     IconClock,
     IconDotsVertical,
+    IconLink,
     IconShield,
     IconTrash,
 } from '@tabler/icons-vue';
+import { trans } from 'laravel-vue-i18n';
 import { computed, ref } from 'vue';
 
 import ConfirmDeleteModal from '@/components/app/ConfirmDeleteModal.vue';
@@ -22,6 +24,7 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { useWorkspaceAbilities } from '@/composables/app/useWorkspaceAbilities';
+import { copyToClipboard } from '@/lib/utils';
 import { destroy as destroyInvite } from '@/routes/app/invites';
 import { remove as removeMemberRoute } from '@/routes/app/members';
 import {
@@ -51,6 +54,13 @@ const isManageable = (member: WorkspaceMember): boolean =>
     canManageTeam.value &&
     member.id !== currentUserId.value &&
     member.id !== props.ownerId;
+
+const copyInviteLink = (invitation: WorkspaceInvitation): void => {
+    copyToClipboard(
+        invitation.accept_url,
+        trans('settings.members.invite.link_copied'),
+    );
+};
 
 const editMember = (member: WorkspaceMember): void => {
     editing.value = member;
@@ -152,6 +162,17 @@ const editMember = (member: WorkspaceMember): void => {
                         {{ $t('settings.members.pending.title') }}
                     </p>
                 </div>
+                <Button
+                    v-if="canManageTeam"
+                    variant="outline"
+                    size="sm"
+                    class="shrink-0"
+                    :data-testid="`copy-invite-link-${invitation.id}`"
+                    @click="copyInviteLink(invitation)"
+                >
+                    <IconLink class="size-4" />
+                    {{ $t('settings.members.invite.copy_link') }}
+                </Button>
                 <Button
                     v-if="canManageTeam"
                     variant="ghost"

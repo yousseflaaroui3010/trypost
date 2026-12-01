@@ -245,6 +245,7 @@ return [
     'settings.members.access.publishes_directly' => 22,
     'settings.members.access.publishing' => 15,
     'settings.members.cancel' => 9,
+    'settings.members.invite.copy_link' => 26,
     'settings.members.invite.submit' => 21,
     'settings.members.roles.admin' => 14,
     'settings.preferences.theme.system' => 9,

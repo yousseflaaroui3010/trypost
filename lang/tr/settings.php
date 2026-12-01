@@ -202,6 +202,11 @@ return [
             'email' => 'E-posta',
             'email_placeholder' => 'isbirlikci@email.com',
             'submit' => 'Davet Gönder',
+            'copy_link' => 'Davet bağlantısını kopyala',
+            'link_copied' => 'Davet bağlantısı kopyalandı',
+            'link_title' => 'Davet bağlantısı hazır',
+            'link_description' => 'Bu bağlantıyı :email adresine gönderin. Bağlantıyla kaydolup çalışma alanına katılınır.',
+            'done' => 'Tamam',
         ],
 
         'pending' => [

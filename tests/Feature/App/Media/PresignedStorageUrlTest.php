@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Dto\MediaItem;
+use App\Models\Post;
 use App\Support\Media\PresignedS3Adapter;
 use Illuminate\Support\Facades\Storage;
 
@@ -51,4 +53,37 @@ test('a public bucket keeps plain urls', function () {
 
     expect(Storage::disk('s3')->url('media/a.jpg'))
         ->toBe('https://media.storage.example.test/media/a.jpg');
+});
+
+test('a post read days after it was saved hands out a freshly signed url', function () {
+    $this->travelTo(now('UTC')->startOfHour());
+    $post = Post::factory()->create([
+        'media' => [[
+            'id' => 'media-1',
+            'path' => 'media/a.jpg',
+            'url' => Storage::disk('s3')->url('media/a.jpg'),
+            'mime_type' => 'image/jpeg',
+            'meta' => ['cover' => ['path' => 'media/cover.jpg', 'url' => Storage::disk('s3')->url('media/cover.jpg')]],
+        ]],
+    ]);
+
+    $this->travelTo(now('UTC')->addDays(8));
+    config(['filesystems.default' => 's3']);
+    $item = $post->fresh()->media[0];
+    $signedNow = 'X-Amz-Date='.now('UTC')->startOfHour()->format('Ymd\THis\Z');
+
+    expect($item['url'])->toContain($signedNow)
+        ->and(data_get($item, 'meta.cover.url'))->toContain($signedNow)
+        ->and(MediaItem::fromArray($item)->url)->toContain($signedNow)
+        ->and(MediaItem::fromArray($item)->cover()->url)->toContain($signedNow);
+});
+
+test('a disk that does not presign keeps the stored url', function () {
+    config(['filesystems.default' => 'public']);
+
+    $post = Post::factory()->create([
+        'media' => [['id' => 'media-1', 'path' => 'media/a.jpg', 'url' => 'https://cdn.example.test/media/a.jpg', 'mime_type' => 'image/jpeg']],
+    ]);
+
+    expect($post->fresh()->media[0]['url'])->toBe('https://cdn.example.test/media/a.jpg');
 });

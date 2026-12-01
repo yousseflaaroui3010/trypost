@@ -23,7 +23,7 @@ class ApplyChannelDefaults
     public static function execute(SocialAccount $account, ?string $timezone): void
     {
         $account->forceFill([
-            'timezone' => Timezone::normalize($timezone),
+            'timezone' => Timezone::normalize(config('trypost.channel_timezone') ?: $timezone),
             'posting_goal' => self::GOAL,
             'posting_schedule' => app(GeneratePostingSchedule::class)->handle($account->platform, self::GOAL),
         ])->saveQuietly();

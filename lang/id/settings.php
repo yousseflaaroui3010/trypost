@@ -202,6 +202,11 @@ return [
             'email' => 'Email',
             'email_placeholder' => 'rekan@email.com',
             'submit' => 'Kirim undangan',
+            'copy_link' => 'Salin tautan undangan',
+            'link_copied' => 'Tautan undangan disalin',
+            'link_title' => 'Tautan undangan siap',
+            'link_description' => 'Kirim tautan ini ke :email. Daftar melalui tautan ini untuk bergabung ke workspace.',
+            'done' => 'Selesai',
         ],
 
         'pending' => [

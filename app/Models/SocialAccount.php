@@ -15,6 +15,7 @@ use App\Enums\SocialAccount\GatedFeature;
 use App\Enums\SocialAccount\Platform as SocialPlatform;
 use App\Enums\SocialAccount\Status;
 use App\Exceptions\SocialAccount\NetworkAlreadyConnectedException;
+use App\Jobs\Alerts\SendAlert;
 use App\Jobs\SendNotification;
 use App\Mail\AccountDisconnected;
 use App\Models\Scopes\SocialAccountOrderScope;
@@ -534,6 +535,10 @@ class SocialAccount extends Model
                     'disconnected_at' => now(),
                 ]);
 
+                if ($wasConnected) {
+                    SendAlert::channelNeedsReconnecting($this);
+                }
+
                 if ($wasConnected && $this->workspace->owner) {
                     SendNotification::dispatch(
                         user: $this->workspace->owner,
@@ -564,6 +569,10 @@ class SocialAccount extends Model
                 'error_message' => $errorMessage,
                 'disconnected_at' => $this->disconnected_at ?? now(),
             ]);
+
+            if ($wasUsable) {
+                SendAlert::channelNeedsReconnecting($this);
+            }
 
             if ($notify && $wasUsable && $this->workspace->owner) {
                 SendNotification::dispatch(

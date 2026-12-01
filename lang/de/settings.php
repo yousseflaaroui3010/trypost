@@ -202,6 +202,11 @@ return [
             'email' => 'E-Mail',
             'email_placeholder' => 'mitarbeiter@email.com',
             'submit' => 'Einladung senden',
+            'copy_link' => 'Einladungslink kopieren',
+            'link_copied' => 'Einladungslink kopiert',
+            'link_title' => 'Einladungslink bereit',
+            'link_description' => 'Sende diesen Link an :email. Über ihn registriert sich die Person und tritt dem Workspace bei.',
+            'done' => 'Fertig',
         ],
 
         'pending' => [

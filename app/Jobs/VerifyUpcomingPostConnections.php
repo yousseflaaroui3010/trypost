@@ -9,6 +9,7 @@ use App\Enums\Post\PublishStatus;
 use App\Enums\SocialAccount\Status as SocialAccountStatus;
 use App\Exceptions\PlatformUnavailableException;
 use App\Exceptions\TokenExpiredException;
+use App\Jobs\Alerts\SendAlert;
 use App\Mail\PostAtRisk;
 use App\Models\Post;
 use App\Models\SocialAccount;
@@ -321,6 +322,8 @@ class VerifyUpcomingPostConnections implements ShouldBeUnique, ShouldQueue
     private function notifyOwner(User $owner, Workspace $workspace, Collection $atRisk): void
     {
         $postIds = $atRisk->flatMap(fn (array $group) => $group['posts'])->pluck('id')->unique()->values()->all();
+
+        SendAlert::postsAtRisk(count($postIds));
 
         SendNotification::dispatch(
             user: $owner,

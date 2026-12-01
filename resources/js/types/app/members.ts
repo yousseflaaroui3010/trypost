@@ -13,6 +13,12 @@ export interface WorkspaceMember extends MemberAccess {
 export interface WorkspaceInvitation extends MemberAccess {
     id: string;
     email: string;
+    accept_url: string;
+}
+
+export interface SentInvite {
+    email: string;
+    accept_url: string;
 }
 
 export const memberAccessLabelKey = (

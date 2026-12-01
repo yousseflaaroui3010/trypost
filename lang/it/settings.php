@@ -202,6 +202,11 @@ return [
             'email' => 'Email',
             'email_placeholder' => 'collaboratore@email.com',
             'submit' => 'Invia invito',
+            'copy_link' => 'Copia link invito',
+            'link_copied' => 'Link di invito copiato',
+            'link_title' => 'Link di invito pronto',
+            'link_description' => 'Invia questo link a :email. Con il link ci si registra e si entra nel workspace.',
+            'done' => 'Fatto',
         ],
 
         'pending' => [

@@ -22,6 +22,22 @@ return [
     'self_hosted' => env('SELF_HOSTED', true),
 
     /*
+    | Operator alerts (failed publishes, channels to reconnect) posted as
+    | {"text": ...} to an incoming webhook (Slack and compatible). Unset: off.
+    */
+
+    /*
+    | Time zone every newly connected channel starts in (an IANA name such as
+    | America/Chicago). Unset: the zone of the user who connects it.
+    */
+
+    'channel_timezone' => env('CHANNEL_TIMEZONE'),
+
+    'alerts' => [
+        'webhook_url' => env('ALERT_WEBHOOK_URL'),
+    ],
+
+    /*
     |--------------------------------------------------------------------------
     | Changelog ("What's New")
     |--------------------------------------------------------------------------

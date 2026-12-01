@@ -202,6 +202,11 @@ return [
             'email' => 'メールアドレス',
             'email_placeholder' => 'collaborator@email.com',
             'submit' => '招待を送信',
+            'copy_link' => '招待リンクをコピー',
+            'link_copied' => '招待リンクをコピーしました',
+            'link_title' => '招待リンクの準備ができました',
+            'link_description' => 'このリンクを :email に送ってください。リンクから登録するとワークスペースに参加できます。',
+            'done' => '完了',
         ],
 
         'pending' => [

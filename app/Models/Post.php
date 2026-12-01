@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Actions\Media\SyncOwnedMedia;
+use App\Casts\StoredMediaItems;
 use App\Dto\MediaItem;
 use App\Enums\Media\Type;
 use App\Enums\Post\CreatedVia;
@@ -115,7 +116,7 @@ class Post extends Model
             'recurrence_origin_at' => 'datetime',
             'created_via' => CreatedVia::class,
             'origin' => Origin::class,
-            'media' => 'array',
+            'media' => StoredMediaItems::class,
             'scheduled_at' => 'datetime',
             'published_at' => 'datetime',
             'approval_requested_at' => 'datetime',

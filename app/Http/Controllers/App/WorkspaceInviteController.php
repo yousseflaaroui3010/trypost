@@ -30,7 +30,11 @@ class WorkspaceInviteController extends Controller
             'workspace' => $workspace,
             'invites' => $workspace->invites()
                 ->latest()
-                ->get(),
+                ->get()
+                ->map(fn (Invite $invite): array => [
+                    ...$invite->toArray(),
+                    'accept_url' => route('app.invites.show', $invite),
+                ]),
             'members' => $workspace->members()
                 ->get()
                 ->map(fn (User $member): array => [
@@ -74,7 +78,12 @@ class WorkspaceInviteController extends Controller
             ]);
         }
 
-        CreateInvite::execute($workspace, [...$request->validated(), ...$request->memberAccess()]);
+        $invite = CreateInvite::execute($workspace, [...$request->validated(), ...$request->memberAccess()]);
+
+        Inertia::flash('invite', [
+            'email' => $invite->email,
+            'accept_url' => route('app.invites.show', $invite),
+        ]);
 
         session()->flash('flash.banner', __('settings.members.flash.invite_sent'));
         session()->flash('flash.bannerStyle', 'success');

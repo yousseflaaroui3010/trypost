@@ -202,6 +202,11 @@ return [
             'email' => 'البريد الإلكتروني',
             'email_placeholder' => 'collaborator@email.com',
             'submit' => 'إرسال الدعوة',
+            'copy_link' => 'نسخ رابط الدعوة',
+            'link_copied' => 'تم نسخ رابط الدعوة',
+            'link_title' => 'رابط الدعوة جاهز',
+            'link_description' => 'أرسل هذا الرابط إلى :email. يسجّل من خلاله للانضمام إلى مساحة العمل.',
+            'done' => 'تم',
         ],
 
         'pending' => [

@@ -9,6 +9,7 @@ use App\Enums\Media\Source;
 use App\Enums\Media\Type;
 use App\Enums\SocialAccount\Platform;
 use App\Models\Media;
+use App\Support\Media\StoredMediaUrl;
 
 class MediaItem
 {
@@ -279,7 +280,7 @@ class MediaItem
         return new self(
             id: (string) data_get($data, 'id', ''),
             path: $path,
-            url: data_get($data, 'url', ''),
+            url: StoredMediaUrl::for((string) $path, (string) data_get($data, 'url', '')),
             mime_type: $mimeType,
             original_filename: data_get($data, 'original_filename'),
             source: $source,

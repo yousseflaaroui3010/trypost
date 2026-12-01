@@ -202,6 +202,11 @@ return [
             'email' => 'E-mail',
             'email_placeholder' => 'collaborateur@email.com',
             'submit' => 'Envoyer l\'invitation',
+            'copy_link' => 'Copier le lien',
+            'link_copied' => 'Lien d\'invitation copié',
+            'link_title' => 'Lien d\'invitation prêt',
+            'link_description' => 'Envoyez ce lien à :email. Il permet de s\'inscrire et de rejoindre l\'espace de travail.',
+            'done' => 'Terminé',
         ],
 
         'pending' => [

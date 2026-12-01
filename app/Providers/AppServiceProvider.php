@@ -45,12 +45,15 @@ use App\Socialite\InstagramProvider;
 use App\Socialite\LinkedInPageExtendSocialite;
 use App\Socialite\TikTokProvider;
 use App\Support\Auth\PasswordRequirements;
+use App\Support\Media\PresignedS3Adapter;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Filesystem\AwsS3V3Adapter;
+use Illuminate\Filesystem\FilesystemManager;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -58,6 +61,7 @@ use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use Laravel\Cashier\Cashier;
@@ -96,6 +100,7 @@ class AppServiceProvider extends ServiceProvider
         $this->configurePostHog();
         $this->configureRateLimiting();
         $this->configureSocialite();
+        $this->configurePresignedStorage();
 
         Cashier::useCustomerModel(Account::class);
         Cashier::useSubscriptionModel(Subscription::class);
@@ -315,6 +320,20 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(SocialiteWasCalled::class, PinterestExtendSocialite::class);
         Event::listen(SocialiteWasCalled::class, function (SocialiteWasCalled $event): void {
             $event->extendSocialite('tiktok', TikTokProvider::class);
+        });
+    }
+
+    protected function configurePresignedStorage(): void
+    {
+        Storage::extend('s3', function ($app, array $config): AwsS3V3Adapter {
+            /** @var FilesystemManager $this */
+            $adapter = $this->createS3Driver($config);
+
+            if (! data_get($config, 'presigned_urls')) {
+                return $adapter;
+            }
+
+            return new PresignedS3Adapter($adapter->getDriver(), $adapter->getAdapter(), $config, $adapter->getClient());
         });
     }
 

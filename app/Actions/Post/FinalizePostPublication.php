@@ -6,6 +6,7 @@ namespace App\Actions\Post;
 
 use App\Enums\Notification\Type;
 use App\Enums\Post\Status as PostStatus;
+use App\Jobs\Alerts\SendAlert;
 use App\Jobs\PostHog\TrackPostFailed;
 use App\Jobs\PostHog\TrackPostPublished;
 use App\Jobs\SendNotification;
@@ -88,6 +89,10 @@ class FinalizePostPublication
      */
     private function notify(Post $post, bool $successful): void
     {
+        if (! $successful) {
+            SendAlert::publishFailed($post);
+        }
+
         $post->workspace->members()->get()
             ->each(fn (User $member) => SendNotification::dispatch(
                 user: $member,

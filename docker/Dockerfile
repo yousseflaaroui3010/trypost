@@ -189,6 +189,8 @@ FROM system-base AS production
 COPY docker/nginx.conf /etc/nginx/http.d/default.conf
 COPY docker/php.prod.ini /usr/local/etc/php/conf.d/99-trypost.ini
 COPY docker/supervisord.prod.conf /etc/supervisor/conf.d/supervisord.conf
+COPY docker/supervisord.all.conf /etc/supervisor/supervisord.all.conf
+COPY docker/php-fpm.prod.conf /usr/local/etc/php-fpm.d/zz-trypost.conf
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN chmod +x /usr/local/bin/entrypoint.sh
 
@@ -199,13 +201,20 @@ COPY --from=asset-build /var/www/html /var/www/html
 
 # Replace the dev-equipped vendor/ with production-only deps. composer-deps-prod
 # is built independently and is much smaller (no phpunit, no debugbar, no pail,
-# no pint). Also wipe bootstrap/cache/*.php — package:discover ran with dev
-# deps and recorded providers (Pail, Telescope etc) that no longer exist;
-# Laravel rediscovers cleanly at first boot.
+# no pint). bootstrap/cache/*.php from the asset build names dev providers
+# (Pail, Collision) that are gone now, so it is wiped and the package manifest
+# is rebuilt here from the production vendor/ and shipped in the image: the
+# container never discovers packages at runtime. Booting artisan once fails the
+# build, not the deploy, if a provider is missing.
 RUN rm -rf /var/www/html/vendor /var/www/html/bootstrap/cache/*.php
 COPY --from=composer-deps-prod /var/www/html/vendor /var/www/html/vendor
 
 RUN composer dump-autoload --optimize --classmap-authoritative --no-scripts \
+    && APP_KEY=base64:c3R1Yi13YXlmaW5kZXItZ2VuLWtleS1mb3ItYnVpbGRpbmctYXNzZXRzMA== APP_URL=http://localhost \
+        php artisan package:discover \
+    && APP_KEY=base64:c3R1Yi13YXlmaW5kZXItZ2VuLWtleS1mb3ItYnVpbGRpbmctYXNzZXRzMA== APP_URL=http://localhost \
+        php artisan --version \
+    && ! grep -q 'Pail' bootstrap/cache/packages.php bootstrap/cache/services.php \
     && chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
 
 ENV TRYPOST_TARGET=production

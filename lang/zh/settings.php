@@ -202,6 +202,11 @@ return [
             'email' => '邮箱',
             'email_placeholder' => 'collaborator@email.com',
             'submit' => '发送邀请',
+            'copy_link' => '复制邀请链接',
+            'link_copied' => '邀请链接已复制',
+            'link_title' => '邀请链接已就绪',
+            'link_description' => '把这个链接发给 :email。通过链接注册即可加入工作区。',
+            'done' => '完成',
         ],
 
         'pending' => [

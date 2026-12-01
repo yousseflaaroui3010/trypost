@@ -202,6 +202,11 @@ return [
             'email' => 'Email',
             'email_placeholder' => 'collaborator@email.com',
             'submit' => 'Send Invite',
+            'copy_link' => 'Copy invite link',
+            'link_copied' => 'Invite link copied',
+            'link_title' => 'Invite link ready',
+            'link_description' => 'Send this link to :email. They sign up through it to join the workspace.',
+            'done' => 'Done',
         ],
 
         'pending' => [

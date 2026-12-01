@@ -101,15 +101,6 @@ php artisan migrate --force
 echo "[entrypoint] syncing the What's New entries"
 php artisan changelog:sync
 
-# Moving uploads off a local volume: while TRYPOST_COPY_STORAGE_TO names a disk
-# (s3), each boot copies the files of the public disk there under the same
-# paths, skipping those already copied. Unset it once the copy reports 0 left.
-if [ -n "${TRYPOST_COPY_STORAGE_TO:-}" ]; then
-    echo "[entrypoint] copying the public disk to ${TRYPOST_COPY_STORAGE_TO}"
-    php artisan storage:copy-to-disk public "${TRYPOST_COPY_STORAGE_TO}" \
-        || echo "[entrypoint] storage copy incomplete — it resumes on the next boot"
-fi
-
 # 8) storage:link if missing.
 if [ ! -L public/storage ]; then
     echo "[entrypoint] linking storage"
